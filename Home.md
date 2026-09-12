@@ -15,21 +15,57 @@ air-gapped: `lab-net` is Docker `internal: true`, so nothing reaches the real in
 
 ## Status
 
-Milestones **M1-M12** (lab infrastructure, red-team campaigns, blue-team detection, IR
-playbooks, PKI lab, forensic scoreboard, plus five post-release hardening/quality
-phases) are **complete** — see [milestones](https://github.com/voltron-1/Adversary-in-a-box/milestones?state=closed).
+**All 13 milestones are complete — 133 issues closed, 0 open.** See
+[milestones](https://github.com/voltron-1/Adversary-in-a-box/milestones?state=closed)
+and the [project board](https://github.com/users/voltron-1/projects/8).
 
-**In progress:** a 2026-08-13 full-repo security audit + purple-team gap analysis
-found 39 attacker technique/infrastructure findings against actual detection coverage
-(1 Covered / 14 Partial / 24 Blind). The resulting remediation backlog is tracked as
-**Phase G** under milestone **M13**:
+| Milestones | Scope | State |
+|---|---|---|
+| M1–M6 | Lab infrastructure, red-team campaigns, blue-team detection, IR playbooks, PKI lab, forensic scoreboard | Complete |
+| M7–M12 | Five post-release hardening / quality / project-ops phases (A–F) | Complete |
+| **M13** | **Phase G — security & measurement remediation** | **Complete 2026-08-30** |
 
-- [Remediation plan](https://github.com/voltron-1/Adversary-in-a-box/blob/main/docs/20260813-remediation-plan.md) — full technical detail, phase-gated (Phase 0 confirms
-  runtime behavior before Phases 1/3/5 touch anything dependent on it).
+### Phase G — what it fixed
+
+A 2026-08-13 full-repo security audit plus a purple-team gap analysis compared 39
+attacker technique/infrastructure findings against the lab's actual detection coverage
+and scored it **1 Covered / 14 Partial / 24 Blind**. The resulting 32-issue backlog
+shipped across **35 merged PRs**
+([#202–#243](https://github.com/voltron-1/Adversary-in-a-box/pulls?q=is%3Apr+is%3Amerged+head%3Aphase-g)):
+
+- **Measurement trust chain** — the scoreboard previously trusted unauthenticated
+  LAN traffic and the operator dashboard rendered no data. Ports are now bound to
+  loopback by default, Elasticsearch auto-create-index is allowlisted, syslog events
+  carry provenance stamps the scorer verifies, and every award is written to an audit
+  trail.
+- **Containment verification** — a compose-config regression test, a live
+  containment probe script, a hardened `egress_test.sh`, a durable preflight-bypass
+  audit artifact, and a Suricata tripwire that alerts if a lab host reaches a non-lab
+  address.
+- **Sensor tier** — Zeek moved to `network_mode: host` with a capture healthcheck,
+  plus port-scan and DNS-exfil script tuning.
+- **Detection quality** — a pcap-replay regression harness, rewrites of
+  structurally-dead rules, own-campaign matching coverage, and false-positive /
+  alert-storm cleanup.
+- **Behavioural detection** — a Falco eBPF host telemetry collector, giving real
+  coverage for T1053.003, T1548.001, T1098.004, and T1486.
+- **IR playbooks** — idempotent isolate/restore, symmetric restore steps, a CWE-88
+  `$TARGET` injection fix with an infra-service denylist, real operator attribution,
+  and a CI test enforcing that every isolate has a matching restore.
+- **PKI** — a reserved-basename guard on `issue_cert.sh` and a real `openssl ca`
+  issuance ledger.
+
+Reference material:
+
+- [Remediation plan](https://github.com/voltron-1/Adversary-in-a-box/blob/main/docs/20260813-remediation-plan.md) — full technical detail and the phase-gating rationale.
 - [Implementation Plan → Phase G](https://github.com/voltron-1/Adversary-in-a-box/blob/main/docs/IMPLEMENTATION_PLAN.md#phase-g--security--measurement-remediation) — tracking table, one row per issue.
+- [`findings/`](https://github.com/voltron-1/Adversary-in-a-box/tree/main/findings) — the raw per-module audit reports and the purple-team gap analysis.
+- [`planned_execution.md`](https://github.com/voltron-1/Adversary-in-a-box/blob/main/planned_execution.md) — sequenced execution view.
 
-Nothing in Phase G has landed yet — it is planning-only until each phase gets an
-explicit go-ahead and its own PR.
+### Next
+
+No backlog is currently open. New work starts by creating milestone **M14** and filing
+issues against it.
 
 ## Educational use only
 
